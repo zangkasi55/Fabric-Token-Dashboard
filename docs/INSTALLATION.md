@@ -4,7 +4,7 @@
 
 ## 1. Download and verify
 
-1. Sign in to GitHub with an account authorized to access the [private preview release](https://github.com/zangkasi55/Fabric-Token-Dashboard/releases/tag/v0.1.0-preview). Download `Fabric-Token-Dashboard-Installer-Hardened.zip`.
+1. Open the [public preview release](https://github.com/zangkasi55/Fabric-Token-Dashboard/releases/tag/v0.1.0-preview) and download `Fabric-Token-Dashboard-Installer-Hardened.zip`. A GitHub account is not required to download it. Installing into Fabric still requires authorized workspace access.
 2. Compare the SHA-256 with the release notes before extracting. On Windows PowerShell:
 
    ```powershell
@@ -91,7 +91,7 @@ Open **AI Token Usage (sample)**. Verify all four pages and the time selector, t
 
 ## คู่มือย่อภาษาไทย
 
-ดาวน์โหลด ZIP จาก GitHub ด้วยบัญชีที่ได้รับอนุญาต ตรวจ SHA-256 แล้วแตกไฟล์ลงโฟลเดอร์ใหม่
+ดาวน์โหลด ZIP จาก GitHub ได้โดยไม่ต้องลงชื่อเข้าใช้ ตรวจ SHA-256 แล้วแตกไฟล์ลงโฟลเดอร์ใหม่
 ใช้ Python 3.10 ขึ้นไปและรัน `python install.py demo` เพื่อทดลองแบบออฟไลน์
 สำหรับการติดตั้งจริงของชุดข้อมูลสมมติ ให้ใช้ workspace ทดสอบส่วนตัวที่มี Fabric capacity
 สร้าง `config.sandbox.json` แยกจากข้อมูลจริง รัน `install --sample --dry-run`
