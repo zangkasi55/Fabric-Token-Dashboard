@@ -32,6 +32,8 @@ python -m unittest discover -s tests
 
 The demo writes `demo_output` with a synthetic CSV, KQL snapshot commands, `RealTimeDashboard.json` and a summary. It does not connect to or create items in Fabric. Its generated definition is not proof of successful browser rendering.
 
+See the [frozen sample dashboard and downloadable files](SAMPLE_DASHBOARD.md) for a no-install walkthrough.
+
 ## 3. Validate a synthetic sandbox (G1)
 
 Ask the workspace owner for a **private, capacity-backed Fabric workspace**, separate from live. Have the administrator enable **Service principals can use Fabric APIs** for the authorized identity and grant Contributor or higher on the target workspace only. `doctor` probes authorized read access and capacity; it does not prove write access. Use a service principal with secret injection from your approved secret store, or the supported Azure VM/VMSS managed identity path documented in the [README](../README.md#identities-and-roles).

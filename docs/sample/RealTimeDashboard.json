@@ -1,0 +1,1207 @@
+{
+  "autoRefresh": {
+    "enabled": false
+  },
+  "baseQueries": [],
+  "dataSources": [
+    {
+      "clusterUri": "https://demo-cluster.z0.kusto.fabric.microsoft.com",
+      "database": "11111111-2222-4333-8444-555555555555",
+      "id": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+      "kind": "manual-kusto",
+      "name": "Token usage",
+      "scopeId": "kusto"
+    }
+  ],
+  "pages": [
+    {
+      "id": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "name": "Overview"
+    },
+    {
+      "id": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "name": "Agents"
+    },
+    {
+      "id": "6fe29da1-d57b-5db8-a7b1-3fedd23e1984",
+      "name": "Teams"
+    },
+    {
+      "id": "68d8eb29-b782-5e19-a23a-c7afec3f4024",
+      "name": "Users (admin only)"
+    }
+  ],
+  "parameters": [
+    {
+      "beginVariableName": "_startTime",
+      "defaultValue": {
+        "count": 30,
+        "kind": "dynamic",
+        "unit": "days"
+      },
+      "description": "UTC days that overlap the selected range are included.",
+      "displayName": "Time range",
+      "endVariableName": "_endTime",
+      "id": "05fc4241-0c14-5327-aed5-f5544e8e87bc",
+      "kind": "duration",
+      "showOnPages": {
+        "kind": "all"
+      }
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "617da2f2-608d-5b6b-b06c-4755cd49c8ac",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| summarize [\"Total tokens\"] = sum(TotalTokens)\n| extend [\"Total tokens\"] = coalesce([\"Total tokens\"], long(0))",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "d61c7e98-5393-5523-8993-6b2b461ecbf7",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| summarize [\"Input tokens\"] = sum(PromptTokens)\n| extend [\"Input tokens\"] = coalesce([\"Input tokens\"], long(0))",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "a5ec2f56-78c8-5e83-9bab-a5f1d9e55a6a",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| summarize [\"Output tokens\"] = sum(CompletionTokens)\n| extend [\"Output tokens\"] = coalesce([\"Output tokens\"], long(0))",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "53381c57-452e-546f-a337-c5001d3a4aa5",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| summarize [\"Model requests\"] = sum(Requests)\n| extend [\"Model requests\"] = coalesce([\"Model requests\"], long(0))",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "9c2d4420-59f7-5573-b79c-4b7ff4cb2c4e",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n| summarize by UserKey\n| count\n| project [\"Active users\"] = Count",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "0846dcbf-7080-58f2-8aaf-90ad80bf5e89",
+      "text": "TokenUsageDaily\n| summarize LatestDay = max(Day)\n| project [\"Latest data day (UTC)\"] = iff(isnull(LatestDay), \"No data yet\", format_datetime(LatestDay, \"yyyy-MM-dd\")),\n    [\"Days behind\"] = datetime_diff(\"day\", startofday(now()), startofday(LatestDay))",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "574e63a2-4b62-5142-b0b1-b9f5dcf19768",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _lastCovered = toscalar(TokenUsageDaily | summarize max(Day));\nlet _daily = _usage\n    | summarize InputTokens = sum(PromptTokens), OutputTokens = sum(CompletionTokens), AllTokens = sum(TotalTokens) by Day = startofday(Day);\nrange Day from _from to min_of(_to - 1tick, coalesce(_lastCovered, _from - 1d)) step 1d\n| join kind=leftouter _daily on Day\n| project Day,\n    [\"Input tokens\"] = coalesce(InputTokens, long(0)),\n    [\"Output tokens\"] = coalesce(OutputTokens, long(0)),\n    [\"Total tokens\"] = coalesce(AllTokens, long(0))\n| order by Day asc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "c13d7a68-eb7e-5b52-a03a-2ce656ea4a3a",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _latest = toscalar(TokenUsageDaily | summarize max(Day));\nlet _days = toscalar(_usage | summarize by D = startofday(Day) | count);\n_usage\n| summarize Tokens = sum(TotalTokens),\n    NoUserKey = sumif(TotalTokens, isempty(UserKey)),\n    UnmappedTeam = sumif(TotalTokens, Team == \"Unmapped team\"),\n    UnmappedAgent = sumif(TotalTokens, Agent == \"Unmapped agent\"),\n    FirstDay = min(Day), LastDay = max(Day)\n| extend Tokens = coalesce(Tokens, long(0))\n| project Rows = pack_array(\n    bag_pack(\"Check\", \"Latest data day (UTC)\", \"Value\", iff(isnull(_latest), \"No data yet\", format_datetime(_latest, \"yyyy-MM-dd\"))),\n    bag_pack(\"Check\", \"UTC days counted\", \"Value\", strcat(format_datetime(_from, \"yyyy-MM-dd\"), \" to \", format_datetime(startofday(_to - 1tick), \"yyyy-MM-dd\"))),\n    bag_pack(\"Check\", \"Days with data in range\", \"Value\", tostring(_days)),\n    bag_pack(\"Check\", \"Data found from / to\", \"Value\", iff(isnull(FirstDay), \"No data in range\", strcat(format_datetime(FirstDay, \"yyyy-MM-dd\"), \" to \", format_datetime(LastDay, \"yyyy-MM-dd\")))),\n    bag_pack(\"Check\", \"Tokens without a user key\", \"Value\", iff(Tokens > 0, strcat(tostring(round(100.0 * NoUserKey / Tokens, 1)), \"%\"), \"n/a\")),\n    bag_pack(\"Check\", \"Tokens in Unmapped team\", \"Value\", iff(Tokens > 0, strcat(tostring(round(100.0 * UnmappedTeam / Tokens, 1)), \"%\"), \"n/a\")),\n    bag_pack(\"Check\", \"Tokens in Unmapped agent\", \"Value\", iff(Tokens > 0, strcat(tostring(round(100.0 * UnmappedAgent / Tokens, 1)), \"%\"), \"n/a\")))\n| mv-expand Rows\n| project Check = tostring(Rows.Check), Value = tostring(Rows.Value)",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "5bd1f93e-0771-5efc-95a1-8f5c0e0b5016",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| where (Requests > 0 or TotalTokens > 0)\n| summarize by Agent\n| count\n| project [\"Active agents\"] = Count",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "7aa6953b-7100-58f3-a7a4-8eb7f4f14849",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| summarize AllTokens = sum(TotalTokens), ModelRequests = sum(Requests)\n| project [\"Avg tokens per request\"] = iff(coalesce(ModelRequests, long(0)) > 0, round(1.0 * AllTokens / ModelRequests, 0), real(null))",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "6aa3623d-2e16-5af5-bb70-96c376e12d33",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _top = _usage | summarize T = sum(TotalTokens) by Agent | top 8 by T desc | project Agent;\n_usage\n| project Day = startofday(Day), Agent = iff(Agent in (_top), Agent, \"Other agents\"), TotalTokens\n| summarize [\"Total tokens\"] = sum(TotalTokens) by Day, Agent\n| order by Day asc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "78e0d789-5d3c-5d8f-9bdf-c4112e80f8a2",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| summarize [\"Input tokens\"] = sum(PromptTokens), [\"Output tokens\"] = sum(CompletionTokens), AllTokens = sum(TotalTokens) by Agent\n| top 15 by AllTokens desc\n| project-away AllTokens",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "063de84f-32db-55d2-955f-6e85766011a8",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _total = toscalar(_usage | summarize sum(TotalTokens));\nlet _users = _usage\n    | where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n    | summarize by Agent, UserKey\n    | summarize ActiveUsers = count() by Agent;\n_usage\n| summarize InputTokens = sum(PromptTokens), OutputTokens = sum(CompletionTokens),\n    AllTokens = sum(TotalTokens), ModelRequests = sum(Requests) by Agent\n| join kind=leftouter _users on Agent\n| project Agent,\n    [\"Input tokens\"] = InputTokens,\n    [\"Output tokens\"] = OutputTokens,\n    [\"Total tokens\"] = AllTokens,\n    [\"Model requests\"] = ModelRequests,\n    [\"Active users\"] = coalesce(ActiveUsers, long(0)),\n    [\"Avg tokens per request\"] = iff(ModelRequests > 0, round(1.0 * AllTokens / ModelRequests, 0), real(null)),\n    [\"Share of tokens (%)\"] = iff(_total > 0, round(100.0 * AllTokens / _total, 1), real(null))\n| order by [\"Total tokens\"] desc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "7916ad13-cc14-55af-a0a2-7fbe0282d09c",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _minUsers = 5;\nlet _eligible = _usage\n    | where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n    | summarize by Team, UserKey\n    | summarize ActiveUsers = count() by Team\n    | where ActiveUsers >= _minUsers;\n_eligible\n| count\n| project [\"Teams shown\"] = Count",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "d92c2e40-e978-547e-b743-d6c39575cfcb",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _minUsers = 5;\nlet _eligible = _usage\n    | where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n    | summarize by Team, UserKey\n    | summarize ActiveUsers = count() by Team\n    | where ActiveUsers >= _minUsers;\n_usage\n| where Team in ((_eligible | project Team))\n| summarize [\"Total tokens\"] = sum(TotalTokens) by Team\n| order by [\"Total tokens\"] desc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "23597a88-0f6d-53c2-bc5d-49cddcc6cd01",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _minUsers = 5;\nlet _eligible = _usage\n    | where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n    | summarize by Team, UserKey\n    | summarize ActiveUsers = count() by Team\n    | where ActiveUsers >= _minUsers;\nlet _listed = _usage | where Team in ((_eligible | project Team));\nlet _top = _listed | summarize T = sum(TotalTokens) by Team | top 8 by T desc | project Team;\n_listed\n| project Day = startofday(Day), Team = iff(Team in (_top), Team, \"Other listed teams\"), TotalTokens\n| summarize [\"Total tokens\"] = sum(TotalTokens) by Day, Team\n| order by Day asc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "75a067e0-967a-55f5-b56d-0e9dc571a711",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\nlet _minUsers = 5;\nlet _eligible = _usage\n    | where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n    | summarize by Team, UserKey\n    | summarize ActiveUsers = count() by Team\n    | where ActiveUsers >= _minUsers;\n_usage\n| where Team in ((_eligible | project Team))\n| summarize InputTokens = sum(PromptTokens), OutputTokens = sum(CompletionTokens),\n    AllTokens = sum(TotalTokens), ModelRequests = sum(Requests) by Team\n| join kind=inner _eligible on Team\n| project Team,\n    [\"Active users\"] = ActiveUsers,\n    [\"Input tokens\"] = InputTokens,\n    [\"Output tokens\"] = OutputTokens,\n    [\"Total tokens\"] = AllTokens,\n    [\"Model requests\"] = ModelRequests,\n    [\"Avg tokens per request\"] = iff(ModelRequests > 0, round(1.0 * AllTokens / ModelRequests, 0), real(null))\n| order by [\"Total tokens\"] desc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "4e71cdf9-cbcf-5e21-89a7-f436159cd52b",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n| summarize by UserKey\n| count\n| project [\"Users with activity\"] = Count",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "1c0447c6-98f7-5854-969b-37b7fae1ae0d",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| where isempty(UserKey)\n| summarize [\"Tokens without a user key\"] = sum(TotalTokens)\n| extend [\"Tokens without a user key\"] = coalesce([\"Tokens without a user key\"], long(0))",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "b9b9db72-2d29-5522-9cfa-ede7eaa9ce14",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| where isnotempty(UserKey) and (Requests > 0 or TotalTokens > 0)\n| summarize by Day = startofday(Day), UserKey\n| summarize [\"Active users\"] = count() by Day\n| order by Day asc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "dataSourceId": "46fb5e7a-17dc-58ac-898a-4cb96a6f28ea",
+        "kind": "inline"
+      },
+      "id": "6f1b7b73-4f58-5567-ab7f-f06691efc4bd",
+      "text": "let _from = startofday(_startTime);\nlet _to = _endTime;\nlet _usage = TokenUsageDaily\n    | where Day >= _from and Day < _to;\n_usage\n| where isnotempty(UserKey)\n| summarize InputTokens = sum(PromptTokens), OutputTokens = sum(CompletionTokens),\n    AllTokens = sum(TotalTokens), ModelRequests = sum(Requests),\n    DaySet = make_set(startofday(Day)), AgentSet = make_set(Agent), TeamSet = make_set(Team)\n    by UserKey\n| project [\"User key\"] = UserKey,\n    Teams = strcat_array(array_sort_asc(TeamSet), \", \"),\n    [\"Input tokens\"] = InputTokens,\n    [\"Output tokens\"] = OutputTokens,\n    [\"Total tokens\"] = AllTokens,\n    [\"Model requests\"] = ModelRequests,\n    [\"Active days\"] = array_length(DaySet),\n    [\"Agents used\"] = array_length(AgentSet)\n| order by [\"User key\"] asc",
+      "usedVariables": [
+        "_endTime",
+        "_startTime"
+      ]
+    }
+  ],
+  "schema_version": "52",
+  "tiles": [
+    {
+      "id": "9b231329-ae9c-561c-8533-884488733c1d",
+      "layout": {
+        "height": 4,
+        "width": 4,
+        "x": 0,
+        "y": 0
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "617da2f2-608d-5b6b-b06c-4755cd49c8ac"
+      },
+      "title": "Total tokens",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "blue",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "03e9e824-c945-548d-acf9-b0401c420716",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Total tokens"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "35804e20-69dc-5488-943e-6c45ee2aeca5",
+      "layout": {
+        "height": 4,
+        "width": 4,
+        "x": 4,
+        "y": 0
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d61c7e98-5393-5523-8993-6b2b461ecbf7"
+      },
+      "title": "Input tokens",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "blue",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "49046e0f-8fab-5ac9-8ae7-9e2b82d72f78",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Input tokens"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "5aa53e8a-3d18-5f07-a2a7-5e4bf30462e5",
+      "layout": {
+        "height": 4,
+        "width": 4,
+        "x": 8,
+        "y": 0
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a5ec2f56-78c8-5e83-9bab-a5f1d9e55a6a"
+      },
+      "title": "Output tokens",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "green",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "10096f1e-e7d5-5dd3-8199-b91b798382d4",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Output tokens"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "37e73bcf-53af-5c21-825b-81d6890e6368",
+      "layout": {
+        "height": 4,
+        "width": 4,
+        "x": 12,
+        "y": 0
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "53381c57-452e-546f-a337-c5001d3a4aa5"
+      },
+      "title": "Model requests",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "blue",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "97553c7e-3d2a-5bfb-bc1f-fb9e20288677",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Model requests"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "84addf90-acc3-54f1-8a81-8fa149d733f9",
+      "layout": {
+        "height": 4,
+        "width": 4,
+        "x": 16,
+        "y": 0
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9c2d4420-59f7-5573-b79c-4b7ff4cb2c4e"
+      },
+      "title": "Active users",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "green",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "8414bb48-aaa2-5389-8e16-f953fc0e78be",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Active users"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "1795819b-f60f-54d1-9a40-768045241bb9",
+      "layout": {
+        "height": 4,
+        "width": 4,
+        "x": 20,
+        "y": 0
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "0846dcbf-7080-58f2-8aaf-90ad80bf5e89"
+      },
+      "title": "Latest data day (UTC)",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "green",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": "Days behind",
+                "operator": "<",
+                "values": [
+                  "3"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "c639ae87-dd90-56dc-b4b9-892497baaf44",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          },
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "yellow",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": "Days behind",
+                "operator": ">",
+                "values": [
+                  "2"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "warning",
+            "id": "e5cf4e8b-bd0c-51d3-bd70-443b7707a689",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Latest data day (UTC)"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "74a0b5f6-a151-5054-9495-7441afdbd897",
+      "layout": {
+        "height": 9,
+        "width": 16,
+        "x": 0,
+        "y": 4
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "574e63a2-4b62-5142-b0b1-b9f5dcf19768"
+      },
+      "title": "Daily tokens (UTC days)",
+      "visualOptions": {
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "multipleYAxes": {
+          "additional": [],
+          "base": {
+            "columns": [],
+            "horizontalLines": [],
+            "id": "-1",
+            "label": "",
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear"
+          },
+          "showMultiplePanels": false
+        },
+        "seriesColumns": null,
+        "verticalLine": "",
+        "xAxisScale": "linear",
+        "xColumn": null,
+        "xColumnTitle": "",
+        "yColumns": null
+      },
+      "visualType": "timechart"
+    },
+    {
+      "id": "f3c4ad36-619c-551a-a559-f24b7516a628",
+      "layout": {
+        "height": 9,
+        "width": 8,
+        "x": 16,
+        "y": 4
+      },
+      "pageId": "5148c1d6-103b-5452-9ea7-aa85a578e789",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c13d7a68-eb7e-5b52-a03a-2ce656ea4a3a"
+      },
+      "title": "Data coverage and freshness",
+      "visualOptions": {
+        "colorRules": [],
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      },
+      "visualType": "table"
+    },
+    {
+      "id": "01a803c2-69f4-5ecf-9c3d-29efd5bb9c2d",
+      "layout": {
+        "height": 4,
+        "width": 6,
+        "x": 0,
+        "y": 0
+      },
+      "pageId": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "5bd1f93e-0771-5efc-95a1-8f5c0e0b5016"
+      },
+      "title": "Active agents",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "blue",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "bd760049-fdf0-54e8-a570-54c5f6fcfab5",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Active agents"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "d11f115b-d7e8-5a96-a81b-4bc7da0ae62f",
+      "layout": {
+        "height": 4,
+        "width": 6,
+        "x": 6,
+        "y": 0
+      },
+      "pageId": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7aa6953b-7100-58f3-a7a4-8eb7f4f14849"
+      },
+      "title": "Avg tokens per request",
+      "visualOptions": {
+        "colorRules": [],
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Avg tokens per request"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "24468534-0fa9-5fdf-917d-be425e91033e",
+      "layout": {
+        "height": 4,
+        "width": 12,
+        "x": 12,
+        "y": 0
+      },
+      "markdownText": "**Agent** is the AI application or gateway subscription that sent the model call. *Unmapped agent* collects calls that could not be matched to a known agent. Input = prompt tokens, output = completion tokens.",
+      "pageId": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "title": "About agents",
+      "visualOptions": {},
+      "visualType": "markdownCard"
+    },
+    {
+      "id": "e83c281c-52f5-5583-99a9-fb4ff7dab90a",
+      "layout": {
+        "height": 8,
+        "width": 14,
+        "x": 0,
+        "y": 4
+      },
+      "pageId": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6aa3623d-2e16-5af5-bb70-96c376e12d33"
+      },
+      "title": "Daily total tokens by agent",
+      "visualOptions": {
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "multipleYAxes": {
+          "additional": [],
+          "base": {
+            "columns": [],
+            "horizontalLines": [],
+            "id": "-1",
+            "label": "",
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear"
+          },
+          "showMultiplePanels": false
+        },
+        "seriesColumns": null,
+        "verticalLine": "",
+        "xAxisScale": "linear",
+        "xColumn": null,
+        "xColumnTitle": "",
+        "yColumns": null
+      },
+      "visualType": "timechart"
+    },
+    {
+      "id": "19cbbc75-e214-5c26-9c1e-b4b6d8828d01",
+      "layout": {
+        "height": 8,
+        "width": 10,
+        "x": 14,
+        "y": 4
+      },
+      "pageId": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "78e0d789-5d3c-5d8f-9bdf-c4112e80f8a2"
+      },
+      "title": "Input and output tokens by agent",
+      "visualOptions": {
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "multipleYAxes": {
+          "additional": [],
+          "base": {
+            "columns": [],
+            "horizontalLines": [],
+            "id": "-1",
+            "label": "",
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear"
+          },
+          "showMultiplePanels": false
+        },
+        "seriesColumns": null,
+        "verticalLine": "",
+        "xAxisScale": "linear",
+        "xColumn": null,
+        "xColumnTitle": "",
+        "yColumns": null
+      },
+      "visualType": "column"
+    },
+    {
+      "id": "89836d4a-4414-58fa-88fc-cacb7f3fe25f",
+      "layout": {
+        "height": 9,
+        "width": 24,
+        "x": 0,
+        "y": 12
+      },
+      "pageId": "6f977128-a82f-510b-b0fc-0e1e4d46bc54",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "063de84f-32db-55d2-955f-6e85766011a8"
+      },
+      "title": "Agent detail",
+      "visualOptions": {
+        "colorRules": [],
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      },
+      "visualType": "table"
+    },
+    {
+      "id": "e9806489-6a76-50d0-9ad2-07cb19b58330",
+      "layout": {
+        "height": 4,
+        "width": 6,
+        "x": 0,
+        "y": 0
+      },
+      "pageId": "6fe29da1-d57b-5db8-a7b1-3fedd23e1984",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7916ad13-cc14-55af-a0a2-7fbe0282d09c"
+      },
+      "title": "Teams with 5+ active users",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "green",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "84362726-bd4c-5c38-8074-2cfbfe95e478",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Teams shown"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "379bd10b-cbc7-5d4d-82be-cc08a27e9db2",
+      "layout": {
+        "height": 4,
+        "width": 18,
+        "x": 6,
+        "y": 0
+      },
+      "markdownText": "Only teams with **at least 5 distinct active users** in the selected range appear on this page (users without a user key are not counted). This is a display rule, not access control: totals on other pages include all teams.",
+      "pageId": "6fe29da1-d57b-5db8-a7b1-3fedd23e1984",
+      "title": "How teams are shown",
+      "visualOptions": {},
+      "visualType": "markdownCard"
+    },
+    {
+      "id": "dd6f79c9-5175-51b9-8385-3888a4ec5982",
+      "layout": {
+        "height": 8,
+        "width": 10,
+        "x": 0,
+        "y": 4
+      },
+      "pageId": "6fe29da1-d57b-5db8-a7b1-3fedd23e1984",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d92c2e40-e978-547e-b743-d6c39575cfcb"
+      },
+      "title": "Total tokens by team",
+      "visualOptions": {
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "multipleYAxes": {
+          "additional": [],
+          "base": {
+            "columns": [],
+            "horizontalLines": [],
+            "id": "-1",
+            "label": "",
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear"
+          },
+          "showMultiplePanels": false
+        },
+        "seriesColumns": null,
+        "verticalLine": "",
+        "xAxisScale": "linear",
+        "xColumn": null,
+        "xColumnTitle": "",
+        "yColumns": null
+      },
+      "visualType": "column"
+    },
+    {
+      "id": "a6f38711-9e8e-5148-9695-3985e3620392",
+      "layout": {
+        "height": 8,
+        "width": 14,
+        "x": 10,
+        "y": 4
+      },
+      "pageId": "6fe29da1-d57b-5db8-a7b1-3fedd23e1984",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "23597a88-0f6d-53c2-bc5d-49cddcc6cd01"
+      },
+      "title": "Daily total tokens by team",
+      "visualOptions": {
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "multipleYAxes": {
+          "additional": [],
+          "base": {
+            "columns": [],
+            "horizontalLines": [],
+            "id": "-1",
+            "label": "",
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear"
+          },
+          "showMultiplePanels": false
+        },
+        "seriesColumns": null,
+        "verticalLine": "",
+        "xAxisScale": "linear",
+        "xColumn": null,
+        "xColumnTitle": "",
+        "yColumns": null
+      },
+      "visualType": "timechart"
+    },
+    {
+      "id": "78ed3b06-3076-564d-9eae-e3282f9fb98d",
+      "layout": {
+        "height": 9,
+        "width": 24,
+        "x": 0,
+        "y": 12
+      },
+      "pageId": "6fe29da1-d57b-5db8-a7b1-3fedd23e1984",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "75a067e0-967a-55f5-b56d-0e9dc571a711"
+      },
+      "title": "Team detail",
+      "visualOptions": {
+        "colorRules": [],
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      },
+      "visualType": "table"
+    },
+    {
+      "id": "98be52e0-c65c-55b0-83ea-7c96a52aee11",
+      "layout": {
+        "height": 4,
+        "width": 12,
+        "x": 0,
+        "y": 0
+      },
+      "markdownText": "**For designated administrators only.** Users appear as pseudonymous keys, never names. This label does not restrict access: anyone who can open the dashboard can open this page, so limit who can open the whole dashboard.",
+      "pageId": "68d8eb29-b782-5e19-a23a-c7afec3f4024",
+      "title": "Admin-only page",
+      "visualOptions": {},
+      "visualType": "markdownCard"
+    },
+    {
+      "id": "540f3ccb-d374-53f2-987f-9e90592c0759",
+      "layout": {
+        "height": 4,
+        "width": 6,
+        "x": 12,
+        "y": 0
+      },
+      "pageId": "68d8eb29-b782-5e19-a23a-c7afec3f4024",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "4e71cdf9-cbcf-5e21-89a7-f436159cd52b"
+      },
+      "title": "Users with activity",
+      "visualOptions": {
+        "colorRules": [
+          {
+            "applyTo": "cells",
+            "applyToColumn": null,
+            "chainingOperator": "and",
+            "color": "green",
+            "colorStyle": "bold",
+            "conditions": [
+              {
+                "column": null,
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "hideText": false,
+            "icon": "completed",
+            "id": "595215bb-5899-5635-b74d-ad54f5984d64",
+            "ruleName": "",
+            "ruleType": "colorByCondition",
+            "tag": "",
+            "visualType": "card"
+          }
+        ],
+        "colorRulesDisabled": false,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Users with activity"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "30ff0fd5-2e0b-5512-8b45-ea5764229612",
+      "layout": {
+        "height": 4,
+        "width": 6,
+        "x": 18,
+        "y": 0
+      },
+      "pageId": "68d8eb29-b782-5e19-a23a-c7afec3f4024",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "1c0447c6-98f7-5854-969b-37b7fae1ae0d"
+      },
+      "title": "Tokens without a user key",
+      "visualOptions": {
+        "colorRules": [],
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Tokens without a user key"
+      },
+      "visualType": "card"
+    },
+    {
+      "id": "b2c871c8-9cda-5444-bdbe-8dc26047f8da",
+      "layout": {
+        "height": 7,
+        "width": 24,
+        "x": 0,
+        "y": 4
+      },
+      "pageId": "68d8eb29-b782-5e19-a23a-c7afec3f4024",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "b9b9db72-2d29-5522-9cfa-ede7eaa9ce14"
+      },
+      "title": "Daily active users",
+      "visualOptions": {
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "multipleYAxes": {
+          "additional": [],
+          "base": {
+            "columns": [],
+            "horizontalLines": [],
+            "id": "-1",
+            "label": "",
+            "yAxisMaximumValue": null,
+            "yAxisMinimumValue": null,
+            "yAxisScale": "linear"
+          },
+          "showMultiplePanels": false
+        },
+        "seriesColumns": null,
+        "verticalLine": "",
+        "xAxisScale": "linear",
+        "xColumn": null,
+        "xColumnTitle": "",
+        "yColumns": null
+      },
+      "visualType": "timechart"
+    },
+    {
+      "id": "29c5cf31-66af-5e40-89f8-6de0a7ff0bbc",
+      "layout": {
+        "height": 10,
+        "width": 24,
+        "x": 0,
+        "y": 11
+      },
+      "pageId": "68d8eb29-b782-5e19-a23a-c7afec3f4024",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6f1b7b73-4f58-5567-ab7f-f06691efc4bd"
+      },
+      "title": "Usage by user key",
+      "visualOptions": {
+        "colorRules": [],
+        "colorRulesDisabled": true,
+        "colorStyle": "light",
+        "crossFilter": [],
+        "crossFilterDisabled": false,
+        "drillthrough": [],
+        "drillthroughDisabled": false,
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      },
+      "visualType": "table"
+    }
+  ],
+  "title": "AI Token Usage (demo)"
+}

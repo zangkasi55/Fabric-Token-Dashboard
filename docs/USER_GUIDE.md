@@ -2,6 +2,8 @@
 
 For authorized operations staff reviewing model-token usage through one Azure API Management (APIM) gateway. This is a native **Fabric Real-Time Dashboard**, not a Power BI report or Org App.
 
+Try the [four-page sample walkthrough](SAMPLE_DASHBOARD.md) with fictional data before opening a workspace.
+
 ## Open the dashboard
 
 1. Sign in to [Microsoft Fabric](https://app.fabric.microsoft.com/) with your approved work account.
