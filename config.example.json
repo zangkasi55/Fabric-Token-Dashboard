@@ -1,0 +1,60 @@
+{
+  "_readme": "Copy to config.json and replace every placeholder. No secrets here: secrets come from the environment variables named below.",
+  "deployment_name": "ai-token-usage",
+  "tenant_id": "00000000-0000-0000-0000-000000000000",
+  "identities": {
+    "fabric": {
+      "type": "client_secret",
+      "client_id": "00000000-0000-0000-0000-000000000000",
+      "client_secret_env": "TD_FABRIC_CLIENT_SECRET"
+    },
+    "monitor": {
+      "type": "client_secret",
+      "client_id": "00000000-0000-0000-0000-000000000000",
+      "client_secret_env": "TD_MONITOR_CLIENT_SECRET",
+      "_alternative": "Use {\"same_as\": \"fabric\"} to reuse the Fabric app registration."
+    },
+    "graph": {
+      "same_as": "monitor"
+    }
+  },
+  "fabric": {
+    "workspace_id": "00000000-0000-0000-0000-000000000000",
+    "eventhouse_name": "TokenUsageEventhouse",
+    "database_name": "TokenUsage",
+    "dashboard_name": "AI Token Usage",
+    "dashboard_title": "AI Token Usage",
+    "kusto_audience": "query_uri"
+  },
+  "source": {
+    "log_analytics_workspace_id": "00000000-0000-0000-0000-000000000000",
+    "apim_resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/my-rg/providers/Microsoft.ApiManagement/service/my-apim",
+    "lookback_days": 14,
+    "user_attribution": {
+      "enabled": false,
+      "backend_header": "x-token-user-oid",
+      "trusted_api_ids": [],
+      "_note": "Enable only after the APIM policy in examples/apim-user-header-policy.xml is applied to every listed API and the diagnostic setting logs this BACKEND request header."
+    }
+  },
+  "mappings": {
+    "agent_map_csv": "examples/agent_map.csv",
+    "team_map_csv": null,
+    "department_map_csv": null
+  },
+  "graph": {
+    "enabled": false,
+    "max_users": 5000
+  },
+  "privacy": {
+    "pseudonym_key_env": "TD_PSEUDONYM_KEY",
+    "min_team_users": 5
+  },
+  "load": {
+    "keep_history_days": 180,
+    "allow_empty_replace": false,
+    "max_rows": 250000,
+    "max_command_bytes": 1000000,
+    "chunk_rows": 2000
+  }
+}

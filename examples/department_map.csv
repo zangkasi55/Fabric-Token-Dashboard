@@ -1,0 +1,5 @@
+# Optional: rename/merge Entra ID department values (from Graph) into dashboard team names.
+department,team
+Human Resources,People & Culture
+HR,People & Culture
+Information Technology,IT Operations

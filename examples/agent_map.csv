@@ -1,0 +1,5 @@
+# apim_subscription_id = the APIM subscription ID/name shown in ApimSubscriptionId (not an Azure subscription, never a key)
+apim_subscription_id,agent_name
+hr-assistant,HR Assistant
+it-helpdesk-bot,IT Helpdesk Bot
+sales-copilot,Sales Copilot

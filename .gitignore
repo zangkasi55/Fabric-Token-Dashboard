@@ -1,0 +1,58 @@
+# Secrets and environment files (never commit or package)
+.env
+.env.*
+*.env
+!*.env.example
+*.pfx
+*.pem
+*.key
+secrets/
+.secrets/
+
+# Local configuration (copy from the shipped example; keep the example tracked)
+config.json
+config.*.json
+!config.example.json
+!config.sample.json
+
+# Access-controlled local mappings (keep shipped examples tracked)
+team_mapping.json
+team_mapping.csv
+team-mapping.json
+team-mapping.csv
+mappings/*.local.*
+!*.example.*
+
+# Generated outputs, snapshots and logs
+out/
+output/
+outputs/
+demo_output/
+snapshots/
+*.log
+
+# Caches and tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.cache/
+.token_cache*
+*.tokencache
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Release artifacts are produced by the release process, not committed
+*.zip
+
+# Local mapping CSVs (team maps hold raw object IDs); keep *.example.csv tracked
+mappings/*.csv
+!mappings/*.example.csv
+
+# Installer state
+.token-dashboard-state/

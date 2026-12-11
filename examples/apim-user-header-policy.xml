@@ -1,0 +1,60 @@
+<!--
+  Trusted per-user attribution for the token usage dashboard (optional; off by default).
+
+  Apply to EVERY API listed in source.user_attribution.trusted_api_ids. The policy:
+    1. validates the caller's Entra ID access token (tenant, audience, allowed client apps);
+    2. deletes any client-supplied x-token-user-oid header;
+    3. sets x-token-user-oid on the BACKEND request from the validated token's `oid` claim (GUID only),
+       ONLY for delegated (user) tokens, i.e. tokens with a non-empty `scp` claim. App-only tokens
+       (client credentials; their `oid` is a service principal) are left unattributed.
+  This snippet is for attribution only. Keep your existing API authorization (roles/scopes checks) and your
+  existing backend authentication policy unchanged; this example deliberately does not touch them.
+  Then, in the APIM diagnostic setting for Azure Monitor, add x-token-user-oid to the BACKEND request
+  headers to log (BackendRequestHeaders). The installer never reads frontend RequestHeaders.
+  Keep prompt/response (LLM message) logging OFF; only token counts are needed.
+  Replace the {{named-values}} with your values. Test in a non-production API first.
+-->
+<policies>
+  <inbound>
+    <base />
+    <validate-azure-ad-token tenant-id="{{entra-tenant-id}}" header-name="Authorization"
+                             failed-validation-httpcode="401" failed-validation-error-message="Unauthorized"
+                             output-token-variable-name="validatedToken">
+      <client-application-ids>
+        <application-id>{{allowed-client-app-id}}</application-id>
+      </client-application-ids>
+      <audiences>
+        <audience>{{gateway-api-audience}}</audience>
+      </audiences>
+    </validate-azure-ad-token>
+    <set-header name="x-token-user-oid" exists-action="delete" />
+    <choose>
+      <when condition="@{
+          var jwt = context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;validatedToken&quot;);
+          if (jwt == null) { return false; }
+          var scp = jwt.Claims.GetValueOrDefault(&quot;scp&quot;, (string)null);
+          var oid = jwt.Claims.GetValueOrDefault(&quot;oid&quot;, (string)null);
+          Guid parsed;
+          return !string.IsNullOrWhiteSpace(scp) &amp;&amp; oid != null &amp;&amp; Guid.TryParse(oid, out parsed);
+        }">
+        <set-header name="x-token-user-oid" exists-action="override">
+          <value>@{
+            var jwt = context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;validatedToken&quot;);
+            return Guid.Parse(jwt.Claims.GetValueOrDefault(&quot;oid&quot;, &quot;&quot;)).ToString(&quot;D&quot;);
+          }</value>
+        </set-header>
+      </when>
+    </choose>
+    <!-- Keep your existing backend authentication here (unchanged). Do not add or replace it because of this
+         example; changing how APIM authenticates to the model backend is a separate decision. -->
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>
