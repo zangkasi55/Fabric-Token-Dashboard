@@ -4,6 +4,13 @@ A Microsoft Fabric **Real-Time Dashboard** backed by an **Eventhouse / KQL datab
 
 It is delivered as a source package: extract, configure, check, then install. The package does **not** create a Power BI Org App, a Rayfin app, or a CI/CD task.
 
+## Manuals
+
+- [User manual](docs/USER_GUIDE.md) — open the dashboard and interpret all four pages.
+- [Installation manual](docs/INSTALLATION.md) — verify the ZIP, run the demo, and validate a private Fabric sandbox.
+- [Architecture diagram](docs/ARCHITECTURE.md) — see the data flow and download the editable Excalidraw source.
+- [Operations runbook](docs/OPERATIONS.md) — reconcile loads, manage access, and recover from refresh failures.
+
 ## What you get
 
 | Tab | Shows |
